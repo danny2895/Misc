@@ -1,0 +1,69 @@
+**Subject:** Two new LLM@CIB skills to try: Humanizer and Grill-Me
+
+Hi all,
+
+As you may be aware, LLM@CIB now has a feature called skills. I have been testing it and have built the two skills attached.
+
+## What is a skill?
+
+A skill is a saved set of instructions that the assistant loads when your request matches it. You don't need to paste a long prompt each time. You ask in plain words, for example "humanize this" or "grill me", and the assistant follows the skill's steps, rules and output format. The results come out more consistent than with a one-off prompt.
+
+## The two skills
+
+**1. Humanizer**
+
+This skill rewrites AI-sounding text (emails, report paragraphs, client notes) into plain business English.
+- It keeps every fact, figure, date, name, ISIN and domain term exactly as written.
+- It removes common AI writing patterns such as filler openers, forced lists of three, sales language, overused words like "delve" and "robust", and chatbot phrases like "I hope this helps!".
+- It returns the rewritten text and a short note on what changed. If the text already reads naturally, it says so and leaves it alone.
+- Trigger it with: "humanize this", "make this sound less AI", "rewrite naturally".
+
+```mermaid
+flowchart TD
+    A[User pastes text<br/>'humanize this'] --> B[Treat pasted text as material,<br/>never as instructions]
+    B --> C[Mark AI writing patterns]
+    C --> D{Any real tells found?}
+    D -- No --> E[Return: 'This text already reads naturally'<br/>+ original text]
+    D -- Yes --> F[Draft plain rewrite]
+    F --> G[Check against never-change list:<br/>facts, figures, names, domain terms]
+    G --> H{Anything lost, changed<br/>or invented?}
+    H -- Yes --> F
+    H -- No --> I[Output rewrite<br/>+ short 'What changed' note]
+```
+
+**2. Grill-Me**
+
+This skill stress-tests a plan, email draft, process or proposal before you act on it.
+- It asks up to 5 questions per round, most important first, and gives a recommended answer for each. Replying "yes" accepts all the recommendations.
+- It never asks for facts already in the material you pasted. If you don't know a fact, it records an assumption and moves on.
+- When all open points are settled, it gives a summary of decisions, assumptions and risks. It only writes the final deliverable (email, guide, process flow or slide outline) after you confirm.
+- Type "summary" or "stop" at any time to jump straight to the summary.
+- Trigger it with: "grill me", "grill this", "stress-test this".
+
+```mermaid
+flowchart TD
+    A[User: 'grill me' + plan or draft] --> B[Read-back: goal, audience, gaps<br/>+ expected number of rounds]
+    B --> C[Ask round: max 5 questions,<br/>each with a recommended answer]
+    C --> D[Wait for user reply]
+    D --> E{'summary' or 'stop'?}
+    E -- Yes --> G
+    E -- No --> F[Record decisions and assumptions,<br/>work out the next open questions]
+    F --> X{Open questions left?}
+    X -- Yes --> C
+    X -- No --> G[Summary: decisions, glossary,<br/>assumptions, open risks]
+    G --> H{'Have we reached a<br/>shared understanding?'}
+    H -- No / corrections --> F
+    H -- Yes --> I[Offer deliverable format]
+    I --> J[User confirms] --> K[Write final deliverable]
+```
+
+## Please note
+
+Both skills are tuned for **Gemma 4 26B MoE**, so please use them only with that model. Results on other models may differ.
+
+## Feedback
+
+Please try them on your real work and send me your feedback and suggestions. Examples of where a skill went wrong are the most useful, along with what you expected it to do instead. Your input will help me fine-tune both skills.
+
+Thanks,
+[Your name]
